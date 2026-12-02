@@ -26,7 +26,7 @@ class MainWindow(QMainWindow):
         self.setWindowTitle("Atoms POS System")
         # self.setGeometry(200, 200, 1024, 768)
         self.setWindowIcon(QIcon(os.path.abspath("atom_icon_1.ico")))
-        self.button_style = "min-width: 100px; min-height: 35px;"
+        self.button_style = "min-width: 110px; min-height: 36px;"
 
         self.tab_manager = TabManager(self)
         self.setCentralWidget(self.tab_manager)

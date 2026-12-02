@@ -1,5 +1,5 @@
 #show_data_windows/supplier_window.py
-from PySide6.QtCore import Signal
+from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (QWidget, QTableWidget, QTableWidgetItem, QVBoxLayout, QHeaderView, QHBoxLayout,
                                QLineEdit, QSpacerItem, QSizePolicy, QPushButton, QMessageBox)
 from db_config.db_operations import get_all_suppliers, delete_supplier
@@ -7,6 +7,7 @@ from db_config.db_operations import get_all_suppliers, delete_supplier
 
 class SupplierWindow(QWidget):
     signal_created = Signal()
+
     def __init__(self, parent=None):
         super().__init__(parent)
         self.parent = parent
@@ -21,7 +22,9 @@ class SupplierWindow(QWidget):
         search_layout = QHBoxLayout()
         self.search_data = QLineEdit(self)
         self.search_data.setFixedWidth(300)
-        self.search_data.setStyleSheet("background-color: #f0f0f0; color: #333;")
+        self.search_data.setStyleSheet(
+            "background-color: #1e293b; color: #f8fafc; border: 1px solid #475569; border-radius: 6px; padding: 6px 10px;"
+        )
         self.search_data.setPlaceholderText("Search supplier...")
         self.search_data.textChanged.connect(self.filter_supplier)
 
@@ -32,10 +35,22 @@ class SupplierWindow(QWidget):
         self.layout.addLayout(search_layout)
 
         self.table_widget = QTableWidget(self)
-        self.table_widget.setStyleSheet("background-color: #9eb2c0")
+        self.table_widget.setAlternatingRowColors(True)
+        self.table_widget.verticalHeader().setVisible(False)
+        self.table_widget.verticalHeader().setDefaultSectionSize(44)
         self.layout.addWidget(self.table_widget)
 
         self.load_all_supplier()
+
+    def _create_action_cell(self, button):
+        container = QWidget(self.table_widget)
+        container.setStyleSheet("background: transparent;")
+        cell_layout = QHBoxLayout(container)
+        cell_layout.setContentsMargins(4, 0, 4, 0)
+        cell_layout.setSpacing(0)
+        cell_layout.setAlignment(Qt.AlignCenter)
+        cell_layout.addWidget(button)
+        return container
 
     def load_all_supplier(self):
         self.all_supplier = get_all_suppliers()
@@ -61,17 +76,23 @@ class SupplierWindow(QWidget):
         self.table_widget.setHorizontalHeaderLabels(['Name', 'Company', 'Contact', 'Email', 'Address', 'Action'])
 
         for row, supplier in enumerate(suppliers):
+            self.table_widget.setRowHeight(row, 44)
             self.table_widget.setItem(row, 0, QTableWidgetItem(supplier.name))
             self.table_widget.setItem(row, 1, QTableWidgetItem(supplier.company))
             self.table_widget.setItem(row, 2, QTableWidgetItem(supplier.phon_num))
             self.table_widget.setItem(row, 3, QTableWidgetItem(supplier.email))
             self.table_widget.setItem(row, 4, QTableWidgetItem(supplier.address))
 
-            # Create Delete button
+            # Create compact Delete button
             delete_button = QPushButton("Delete")
+            delete_button.setFixedHeight(26)
+            delete_button.setStyleSheet(
+                "background-color: #b91c1c; color: #ffffff; border: 1px solid #f87171; border-radius: 4px; padding: 2px 10px; font-size: 12px;"
+            )
             delete_button.clicked.connect(lambda _, p_id=supplier.id: self.delete_supplier(p_id))
-            self.table_widget.setCellWidget(row, 5, delete_button)
+            self.table_widget.setCellWidget(row, 5, self._create_action_cell(delete_button))
 
+        self.table_widget.horizontalHeader().setStretchLastSection(True)
         self.table_widget.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
 
     def delete_supplier(self, supplier_id):

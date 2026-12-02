@@ -74,13 +74,16 @@ class DashboardWindow(QWidget):
     def create_stat_card(self, title, count):
         card = QFrame()
         card.setFrameShape(QFrame.StyledPanel)
-        card.setStyleSheet("background-color: #9eb2c0; padding: 15px; border-radius: 8px;")
+        card.setStyleSheet(
+            "QFrame { background-color: #1e293b; border: 1px solid #475569; border-radius: 8px; padding: 14px; }"
+            "QLabel { background: transparent; border: none; }"
+        )
 
         layout = QVBoxLayout()
         title_label = QLabel(title)
-        title_label.setStyleSheet("font-size: 14px; color: #fff;")
+        title_label.setStyleSheet("font-size: 13px; font-weight: 600; color: #94a3b8;")
         count_label = QLabel(str(count))
-        count_label.setStyleSheet("font-size: 24px; font-weight: bold; color: #fff;")
+        count_label.setStyleSheet("font-size: 22px; font-weight: bold; color: #f8fafc;")
 
         layout.addWidget(title_label)
         layout.addWidget(count_label)
@@ -90,9 +93,12 @@ class DashboardWindow(QWidget):
 
     def create_recent_invoices_table(self):
         table = QTableWidget()
-        table.setStyleSheet("background-color: #9eb2c0")
+        table.setAlternatingRowColors(True)
+        table.verticalHeader().setVisible(False)
         table.setColumnCount(7)
-        table.setHorizontalHeaderLabels(["Date", "Customer", "Receiving", "Remaining", "Discount", "Total Amount", "Profit"])
+        table.setHorizontalHeaderLabels(
+            ["Date", "Customer", "Receiving", "Remaining", "Discount", "Total Amount", "Profit"]
+        )
         table.horizontalHeader().setStretchLastSection(True)
         table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
         return table

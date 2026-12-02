@@ -23,7 +23,9 @@ class ShowInventoryWindow(QWidget):
         btn_layout = QHBoxLayout()
         self.search_data = QLineEdit(self)
         self.search_data.setFixedWidth(300)
-        self.search_data.setStyleSheet("background-color: #f0f0f0; color: #333;")
+        self.search_data.setStyleSheet(
+            "background-color: #1e293b; color: #f8fafc; border: 1px solid #475569; border-radius: 6px; padding: 6px 10px;"
+        )
         self.search_data.setPlaceholderText("Search invoices...")
         self.search_data.textChanged.connect(self.filter_inventory)
         self.print_btn = QPushButton("Print", self)
@@ -37,7 +39,9 @@ class ShowInventoryWindow(QWidget):
         self.main_layout.addLayout(btn_layout)
 
         self.table_widget = QTableWidget(self)
-        self.table_widget.setStyleSheet("background-color: #9eb2c0")
+        self.table_widget.setAlternatingRowColors(True)
+        self.table_widget.verticalHeader().setVisible(False)
+        self.table_widget.verticalHeader().setDefaultSectionSize(44)
         self.main_layout.addWidget(self.table_widget)
 
         self.load_all_inventory()
@@ -49,9 +53,10 @@ class ShowInventoryWindow(QWidget):
 
     def filter_inventory(self):
         search_text = self.search_data.text().strip().lower()
-        self.filtered_inventory = [inventory for inventory in self.all_products
-                                   if (search_text in inventory.company.lower()) or (
-                                               search_text in inventory.name.lower())]
+        self.filtered_inventory = [
+            inventory for inventory in self.all_products
+            if (search_text in inventory.company.lower()) or (search_text in inventory.name.lower())
+        ]
 
         self.update_inventory_table(self.filtered_inventory)
 
@@ -62,6 +67,7 @@ class ShowInventoryWindow(QWidget):
         self.table_widget.setHorizontalHeaderLabels(['Name', 'Company', 'Purchase Price', 'Sell Price', 'Quantity'])
 
         for row, product in enumerate(all_products):
+            self.table_widget.setRowHeight(row, 44)
             self.table_widget.setItem(row, 0, QTableWidgetItem(product.name))
             self.table_widget.setItem(row, 1, QTableWidgetItem(product.company))
             self.table_widget.setItem(row, 2, QTableWidgetItem(str(round(product.pur_price, 2))))

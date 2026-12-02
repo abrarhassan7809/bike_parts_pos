@@ -1,5 +1,5 @@
-#show_data_windows/all_product_window.py
-from PySide6.QtCore import Signal
+#show_data_windows/product_window.py
+from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (QWidget, QTableWidget, QTableWidgetItem, QPushButton, QVBoxLayout, QHeaderView,
                                QLineEdit, QHBoxLayout, QSpacerItem, QSizePolicy)
 from db_config.db_operations import get_all_products, delete_product, update_product, get_product_by_id
@@ -9,6 +9,7 @@ from PySide6.QtWidgets import QMessageBox
 
 class AllProductWindow(QWidget):
     signal_created = Signal()
+
     def __init__(self, parent=None):
         super().__init__(parent)
         self.parent = parent
@@ -22,7 +23,9 @@ class AllProductWindow(QWidget):
         search_layout = QHBoxLayout()
         self.search_data = QLineEdit(self)
         self.search_data.setFixedWidth(300)
-        self.search_data.setStyleSheet("background-color: #f0f0f0; color: #333;")
+        self.search_data.setStyleSheet(
+            "background-color: #1e293b; color: #f8fafc; border: 1px solid #475569; border-radius: 6px; padding: 6px 10px;"
+        )
         self.search_data.setPlaceholderText("Search Product...")
         self.search_data.textChanged.connect(self.filter_products)
 
@@ -33,10 +36,22 @@ class AllProductWindow(QWidget):
         self.layout.addLayout(search_layout)
 
         self.table_widget = QTableWidget(self)
-        self.table_widget.setStyleSheet("background-color: #9eb2c0")
+        self.table_widget.setAlternatingRowColors(True)
+        self.table_widget.verticalHeader().setVisible(False)
+        self.table_widget.verticalHeader().setDefaultSectionSize(44)
         self.layout.addWidget(self.table_widget)
 
         self.load_all_products()
+
+    def _create_action_cell(self, button):
+        container = QWidget(self.table_widget)
+        container.setStyleSheet("background: transparent;")
+        cell_layout = QHBoxLayout(container)
+        cell_layout.setContentsMargins(4, 0, 4, 0)
+        cell_layout.setSpacing(0)
+        cell_layout.setAlignment(Qt.AlignCenter)
+        cell_layout.addWidget(button)
+        return container
 
     def load_all_products(self):
         self.all_products = get_all_products()
@@ -59,9 +74,11 @@ class AllProductWindow(QWidget):
         self.table_widget.setRowCount(len(products))
         self.table_widget.setColumnCount(8)
         self.table_widget.setHorizontalHeaderLabels(
-            ['Name', 'Company', 'Rack Number', 'Purchase Price', 'Sell Price', 'Quantity', 'Update', 'Remove'])
+            ['Name', 'Company', 'Rack Number', 'Purchase Price', 'Sell Price', 'Quantity', 'Update', 'Remove']
+        )
 
         for row, product in enumerate(products):
+            self.table_widget.setRowHeight(row, 44)
             self.table_widget.setItem(row, 0, QTableWidgetItem(product.name))
             self.table_widget.setItem(row, 1, QTableWidgetItem(product.company))
             self.table_widget.setItem(row, 2, QTableWidgetItem(product.rank_number))
@@ -69,15 +86,23 @@ class AllProductWindow(QWidget):
             self.table_widget.setItem(row, 4, QTableWidgetItem(str(round(product.sel_price, 2))))
             self.table_widget.setItem(row, 5, QTableWidgetItem(str(round(product.quantity, 2))))
 
-            # Create Edit button
+            # Create compact Edit button
             edit_button = QPushButton("Edit")
+            edit_button.setFixedHeight(26)
+            edit_button.setStyleSheet(
+                "background-color: #0369a1; color: #ffffff; border: 1px solid #38bdf8; border-radius: 4px; padding: 2px 10px; font-size: 12px;"
+            )
             edit_button.clicked.connect(lambda _, p_id=product.id: self.show_update_tab(p_id))
-            self.table_widget.setCellWidget(row, 6, edit_button)
+            self.table_widget.setCellWidget(row, 6, self._create_action_cell(edit_button))
 
-            # Create Delete button
+            # Create compact Delete button
             delete_button = QPushButton("Delete")
+            delete_button.setFixedHeight(26)
+            delete_button.setStyleSheet(
+                "background-color: #b91c1c; color: #ffffff; border: 1px solid #f87171; border-radius: 4px; padding: 2px 10px; font-size: 12px;"
+            )
             delete_button.clicked.connect(lambda _, p_id=product.id: self.delete_product(p_id))
-            self.table_widget.setCellWidget(row, 7, delete_button)
+            self.table_widget.setCellWidget(row, 7, self._create_action_cell(delete_button))
 
         self.table_widget.setSizeAdjustPolicy(QTableWidget.AdjustToContents)
         self.table_widget.horizontalHeader().setStretchLastSection(True)

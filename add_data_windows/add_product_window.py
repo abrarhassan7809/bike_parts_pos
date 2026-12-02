@@ -1,9 +1,27 @@
 #add_data_windows/insert_product_dialog.py
-from PySide6.QtCore import Signal
-from PySide6.QtWidgets import (QDialog, QVBoxLayout, QLineEdit, QDoubleSpinBox, QSpinBox, QLabel, QPushButton,
-                               QHBoxLayout, QMessageBox, QFileDialog)
 from datetime import datetime
+from PySide6.QtCore import Signal
+from PySide6.QtWidgets import (
+    QDialog, QVBoxLayout, QGridLayout, QLineEdit, QDoubleSpinBox, QSpinBox,
+    QLabel, QPushButton, QHBoxLayout, QMessageBox
+)
 from add_data_windows.import_product_dialog import ImportProductDialog
+
+DIALOG_INPUT_STYLE = """
+QLineEdit, QDoubleSpinBox, QSpinBox {
+    background-color: #1e293b;
+    color: #f8fafc;
+    border: 1px solid #475569;
+    border-radius: 6px;
+    padding: 6px 10px;
+}
+
+QLineEdit:focus, QDoubleSpinBox:focus, QSpinBox:focus {
+    border: 1px solid #60a5fa;
+}
+"""
+
+LABEL_STYLE = "font-size: 13px; font-weight: 600; color: #cbd5e1;"
 
 
 class InsertProductDialog(QDialog):
@@ -12,56 +30,92 @@ class InsertProductDialog(QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setWindowTitle("Add Product")
-        self.setFixedSize(350, 600)
+        self.setFixedSize(560, 360)
+        self.setStyleSheet(DIALOG_INPUT_STYLE)
         self.date_time = datetime.today().strftime('%Y-%m-%d')
 
-        # Create layout
         main_layout = QVBoxLayout(self)
+        main_layout.setContentsMargins(20, 20, 20, 20)
+        main_layout.setSpacing(14)
+
+        grid_layout = QGridLayout()
+        grid_layout.setHorizontalSpacing(14)
+        grid_layout.setVerticalSpacing(12)
 
         # Input fields
         self.name_input = QLineEdit(self)
-        self.name_input.setFixedHeight(30)
+        self.name_input.setFixedHeight(36)
+        self.name_input.setPlaceholderText("Enter product name")
+
         self.company_input = QLineEdit(self)
-        self.company_input.setFixedHeight(30)
+        self.company_input.setFixedHeight(36)
+        self.company_input.setPlaceholderText("Enter company name")
+
         self.rank_num_input = QLineEdit(self)
-        self.rank_num_input.setFixedHeight(30)
-        self.pur_price_input = QDoubleSpinBox(self)
-        self.pur_price_input.setFixedHeight(30)
-        self.pur_price_input.setRange(1, 999999)
-        self.sel_price_input = QDoubleSpinBox(self)
-        self.sel_price_input.setFixedHeight(30)
-        self.sel_price_input.setRange(2, 999999)
+        self.rank_num_input.setFixedHeight(36)
+        self.rank_num_input.setPlaceholderText("Enter rack / rank number")
+
         self.quantity_input = QSpinBox(self)
-        self.quantity_input.setFixedHeight(30)
+        self.quantity_input.setFixedHeight(36)
         self.quantity_input.setRange(1, 9999)
 
-        # Add labels and fields to layout
-        main_layout.addWidget(QLabel("Product Name:"))
-        main_layout.addWidget(self.name_input)
-        main_layout.addWidget(QLabel("Company:"))
-        main_layout.addWidget(self.company_input)
-        main_layout.addWidget(QLabel("Rank Number:"))
-        main_layout.addWidget(self.rank_num_input)
-        main_layout.addWidget(QLabel("Purchase Price:"))
-        main_layout.addWidget(self.pur_price_input)
-        main_layout.addWidget(QLabel("Selling Price:"))
-        main_layout.addWidget(self.sel_price_input)
-        main_layout.addWidget(QLabel("Quantity:"))
-        main_layout.addWidget(self.quantity_input)
+        self.pur_price_input = QDoubleSpinBox(self)
+        self.pur_price_input.setFixedHeight(36)
+        self.pur_price_input.setRange(1, 999999)
+        self.pur_price_input.setDecimals(2)
 
-        self.submit_button = QPushButton("Add Product", self)
-        self.submit_button.setFixedSize(150, 40)
-        self.submit_button.clicked.connect(self.validate_fields)
+        self.sel_price_input = QDoubleSpinBox(self)
+        self.sel_price_input.setFixedHeight(36)
+        self.sel_price_input.setRange(2, 999999)
+        self.sel_price_input.setDecimals(2)
+
+        # 2 fields per row (label above each field)
+        pairs = [
+            (0, 0, "Product Name:", self.name_input, "Company:", self.company_input),
+            (1, 0, "Rank Number:", self.rank_num_input, "Quantity:", self.quantity_input),
+            (2, 0, "Purchase Price:", self.pur_price_input, "Selling Price:", self.sel_price_input),
+        ]
+
+        for row_idx, _, left_label, left_field, right_label, right_field in pairs:
+            left_box = QVBoxLayout()
+            left_box.setSpacing(4)
+            left_lbl = QLabel(left_label, self)
+            left_lbl.setStyleSheet(LABEL_STYLE)
+            left_box.addWidget(left_lbl)
+            left_box.addWidget(left_field)
+
+            right_box = QVBoxLayout()
+            right_box.setSpacing(4)
+            right_lbl = QLabel(right_label, self)
+            right_lbl.setStyleSheet(LABEL_STYLE)
+            right_box.addWidget(right_lbl)
+            right_box.addWidget(right_field)
+
+            grid_layout.addLayout(left_box, row_idx, 0)
+            grid_layout.addLayout(right_box, row_idx, 1)
+
+        main_layout.addLayout(grid_layout)
+        main_layout.addStretch()
 
         self.import_button = QPushButton("Import File", self)
-        self.import_button.setFixedSize(150, 40)
+        self.import_button.setFixedHeight(38)
+        self.import_button.setStyleSheet(
+            "background-color: #334155; color: #f8fafc; border: 1px solid #64748b; border-radius: 6px; padding: 6px 14px;"
+        )
         self.import_button.clicked.connect(self.open_import_dialog)
 
+        self.submit_button = QPushButton("Add Product", self)
+        self.submit_button.setFixedHeight(38)
+        self.submit_button.setStyleSheet(
+            "background-color: #0369a1; color: #ffffff; border: 1px solid #38bdf8; border-radius: 6px; padding: 6px 14px;"
+        )
+        self.submit_button.clicked.connect(self.validate_fields)
+
         button_layout = QHBoxLayout()
+        button_layout.setSpacing(10)
         button_layout.addStretch()
         button_layout.addWidget(self.import_button)
         button_layout.addWidget(self.submit_button)
-        button_layout.addStretch()
 
         main_layout.addLayout(button_layout)
 
